@@ -8,8 +8,18 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Validator;
 
+use OpenApi\Attributes as OA;
+
 class AuthController extends Controller
 {
+    #[OA\Post(
+        path: "/api/auth/register",
+        summary: "Register a new user",
+        tags: ["Authentication"],
+        responses: [
+            new OA\Response(response: 201, description: "User registered successfully")
+        ]
+    )]
     public function register(Request $request)
     {
         $validator = Validator::make($request->all(), [
