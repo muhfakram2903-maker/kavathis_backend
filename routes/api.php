@@ -75,6 +75,11 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::put('rooms/{id}', [\App\Http\Controllers\Admin\RoomController::class, 'update']);
         Route::delete('rooms/{id}', [\App\Http\Controllers\Admin\RoomController::class, 'destroy']);
         Route::post('rooms/{id}/images', [\App\Http\Controllers\Admin\RoomController::class, 'uploadImage']);
+
+        // Reservation Management
+        Route::get('bookings', [\App\Http\Controllers\Admin\ReservationController::class, 'index']);
+        Route::put('bookings/{id}/accept', [\App\Http\Controllers\Admin\ReservationController::class, 'accept']);
+        Route::put('bookings/{id}/reject', [\App\Http\Controllers\Admin\ReservationController::class, 'reject']);
     });
 
 });

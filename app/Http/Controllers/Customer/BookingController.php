@@ -45,6 +45,9 @@ class BookingController extends Controller
             'rooms' => 'required|array|min:1',
             'rooms.*.room_id' => 'required|exists:rooms,id',
             'rooms.*.quantity' => 'required|integer|min:1',
+            'guest_name' => 'required|string|max:255',
+            'guest_phone' => 'required|string|max:20',
+            'guest_address' => 'required|string',
         ]);
 
         if ($validator->fails()) {

@@ -30,10 +30,24 @@ class BookingService
 
             // Calculate price based on rooms
             foreach ($data['rooms'] as $roomData) {
-                $room = Room::findOrFail($roomData['room_id']);
+                $room = Room::lockForUpdate()->findOrFail($roomData['room_id']);
 
                 if ($room->hotel_id != $data['hotel_id']) {
                     throw new Exception("Room {$room->id} does not belong to hotel {$data['hotel_id']}");
+                }
+
+                // Availability Check
+                $bookedQuantity = BookingDetail::where('room_id', $room->id)
+                    ->whereHas('booking', function ($query) use ($checkIn, $checkOut) {
+                        $query->whereNotIn('status', ['Cancelled', 'Expired', 'Rejected'])
+                            ->where(function ($q) use ($checkIn, $checkOut) {
+                                $q->where('check_in_date', '<', $checkOut)
+                                  ->where('check_out_date', '>', $checkIn);
+                            });
+                    })->sum('quantity');
+
+                if (($room->total_rooms - $bookedQuantity) < $roomData['quantity']) {
+                    throw new Exception("Room {$room->name} does not have enough availability for the selected dates.");
                 }
 
                 $roomTotalPrice = $room->price_per_night * $roomData['quantity'] * $totalNights;
@@ -81,6 +95,9 @@ class BookingService
                 'check_in_date' => $checkIn,
                 'check_out_date' => $checkOut,
                 'total_guests' => $data['total_guests'],
+                'guest_name' => $data['guest_name'],
+                'guest_phone' => $data['guest_phone'],
+                'guest_address' => $data['guest_address'],
                 'original_price' => $originalPrice,
                 'discount_amount' => $discountAmount,
                 'final_price' => $finalPrice,
