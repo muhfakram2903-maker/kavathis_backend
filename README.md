@@ -1,59 +1,107 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# KavaThis Backend API 🏨
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+KavaThis adalah platform pemesanan hotel modern. Repositori ini berisi _source code_ untuk **Backend API** yang dibangun menggunakan kerangka kerja (framework) **Laravel**. API ini menyediakan seluruh fungsionalitas inti, mulai dari autentikasi, pencarian kamar, pembuatan reservasi, hingga panel manajemen bagi Admin.
 
-## About Laravel
+---
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+## 🚀 Fitur Utama
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+### 1. Customer Area (Frontend Integration)
+- **Autentikasi Aman:** Menggunakan **Laravel Sanctum** untuk sistem login berbasis Token (Bearer Auth).
+- **Katalog Hotel & Kamar:** Endpoint RESTful untuk memuat daftar hotel dan spesifikasi kamar yang tersedia.
+- **Reservasi Cerdas (Pessimistic Locking):** Sistem pemesanan kamar yang canggih dengan perlindungan dari masalah _double-booking_ (kamar terpesan dua kali di tanggal yang sama) menggunakan algoritma _Availability Check_.
+- **Guest Snapshot:** Detail nama tamu, nomor telepon, dan alamat akan disimpan secara "snapshot" pada saat pesanan dibuat, sehingga _invoice_ tetap utuh meskipun profil _user_ berubah.
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+### 2. Admin Area (Dashboard)
+- **Otorisasi Berbasis Role:** Perlindungan _middleware_ tingkat tinggi (`role:admin`) untuk memastikan hanya staf yang berwenang yang dapat mengakses data sensitif.
+- **Manajemen Reservasi:** Admin memiliki kendali penuh untuk meninjau pesanan yang masuk, serta fungsi satu-klik untuk Menerima (`Confirmed`) atau Menolak (`Rejected`) reservasi.
 
-## Learning Laravel
+---
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework. You can also check out [Laravel Learn](https://laravel.com/learn), where you will be guided through building a modern Laravel application.
+## 🛠️ Prasyarat (Requirements)
 
-If you don't feel like reading, [Laracasts](https://laracasts.com) can help. Laracasts contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+Sebelum menjalankan aplikasi ini di komputer lokal Anda, pastikan perangkat lunak berikut telah terinstal:
+- **PHP** >= 8.2
+- **Composer** (Dependency Manager untuk PHP)
+- **MySQL** / MariaDB (bisa melalui XAMPP/MAMP)
+- **Git**
 
-## Laravel Sponsors
+---
 
-We would like to extend our thanks to the following sponsors for funding Laravel development. If you are interested in becoming a sponsor, please visit the [Laravel Partners program](https://partners.laravel.com).
+## ⚙️ Instalasi & Persiapan Menjalankan Lokal
 
-### Premium Partners
+Ikuti langkah-langkah di bawah ini untuk menjalankan backend KavaThis di komputer Anda:
 
-- **[Vehikl](https://vehikl.com)**
-- **[Tighten Co.](https://tighten.co)**
-- **[Kirschbaum Development Group](https://kirschbaumdevelopment.com)**
-- **[64 Robots](https://64robots.com)**
-- **[Curotec](https://www.curotec.com/services/technologies/laravel)**
-- **[DevSquad](https://devsquad.com/hire-laravel-developers)**
-- **[Redberry](https://redberry.international/laravel-development)**
-- **[Active Logic](https://activelogic.com)**
+1. **Clone Repositori**
+   ```bash
+   git clone https://github.com/username-anda/kavathis_backend.git
+   cd kavathis_backend
+   ```
 
-## Contributing
+2. **Instal Dependencies**
+   ```bash
+   composer install
+   ```
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+3. **Atur Environment Variables**
+   Gandakan file konfigurasi `.env.example` dan ubah namanya menjadi `.env`:
+   ```bash
+   cp .env.example .env
+   ```
+   Buka file `.env` di teks editor, dan sesuaikan konfigurasi database Anda (biasanya bawaan XAMPP adalah seperti ini):
+   ```env
+   DB_CONNECTION=mysql
+   DB_HOST=127.0.0.1
+   DB_PORT=3306
+   DB_DATABASE=kavathis_backend
+   DB_USERNAME=root
+   DB_PASSWORD=
+   ```
 
-## Code of Conduct
+4. **Generate App Key**
+   ```bash
+   php artisan key:generate
+   ```
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+5. **Migrasi Database & Seeding (PENTING)**
+   Buat tabel-tabel database beserta pengisian data _dummy_ awal (termasuk akun testing, data 1 Hotel, dan 3 Tipe Kamar). Pastikan MySQL Anda (XAMPP) dalam keadaan **Start**:
+   ```bash
+   php artisan migrate:fresh --seed
+   ```
 
-## Security Vulnerabilities
+6. **Jalankan Server Lokal**
+   ```bash
+   php artisan serve
+   ```
+   _Aplikasi backend sekarang berjalan di `http://127.0.0.1:8000`._
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+---
 
-## License
+## 🧪 Akun Testing (Dummy Data)
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+Gunakan kredensial berikut pada endpoint `POST /api/auth/login` untuk mendapatkan Token Akses saat pengembangan:
+
+| Role | Email | Password |
+| :--- | :--- | :--- |
+| **Admin** | `admin@kavathis.com` | `password123` |
+| **Customer** | `customer@gmail.com` | `password123` |
+
+---
+
+## 📖 Dokumentasi Endpoint Utama (Core API)
+
+Gunakan header `Accept: application/json` untuk seluruh _request_. Untuk endpoint yang dilindungi, tambahkan header `Authorization: Bearer {token}`.
+
+| Method | Endpoint | Keterangan | Akses |
+| :--- | :--- | :--- | :--- |
+| `POST` | `/api/auth/login` | Mendapatkan Token Autentikasi | Publik |
+| `GET` | `/api/hotels` | Mendapatkan daftar hotel dan kamarnya | Publik |
+| `POST` | `/api/customer/bookings` | Membuat reservasi baru (Checkout) | Customer |
+| `GET` | `/api/admin/bookings` | Melihat seluruh pesanan masuk | Admin |
+| `PUT` | `/api/admin/bookings/{id}/accept`| Konfirmasi status reservasi menjadi Diterima | Admin |
+| `PUT` | `/api/admin/bookings/{id}/reject`| Menolak status reservasi | Admin |
+
+_Catatan: Seluruh data masukan (seperti `guest_name`, `hotel_id`, `check_in_date`) wajib disertakan di dalam Body berformat JSON._
+
+---
+_Dibuat dengan ❤️ untuk proyek KavaThis._
