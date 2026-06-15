@@ -11,7 +11,7 @@ class Booking extends Model
     use HasFactory, SoftDeletes;
 
     protected $fillable = [
-        'user_id', 'hotel_id', 'promotion_id', 'booking_code', 'check_in_date', 'check_out_date', 'total_guests', 'original_price', 'discount_amount', 'final_price', 'status', 'special_request', 'expired_at'
+        'user_id', 'hotel_id', 'promotion_id', 'booking_code', 'check_in_date', 'check_out_date', 'total_guests', 'guest_name', 'guest_phone', 'guest_address', 'original_price', 'discount_amount', 'final_price', 'status', 'special_request', 'expired_at'
     ];
 
     protected $casts = [
